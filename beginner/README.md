@@ -7,7 +7,7 @@ board, but with analogies, sliders and a live demo instead of six notebooks.
 
 | Material | What it is | Who uses it |
 |---|---|---|
-| `slides/AI_on_the_Edge_beginner.pptx` | 50 slides on the VIVES template, in 7 chapters. The speaker notes contain the timing, the talking points and the answers to the questions | instructor |
+| `slides/AI_on_the_Edge_beginner.pptx` | 54 slides on the VIVES template, in 7 chapters. The speaker notes contain the timing, the talking points and the answers to the questions | instructor |
 | `lab/index.html` | **Edge AI Lab**: an interactive page with six stations. It runs the real gesture network in the browser. Open it by double-clicking the file; it works offline except for the font | everyone |
 | `hands_on.ipynb` | Optional notebook: the same experiments in about 40 lines of Python. Participants only run cells and change numbers | participants who can read some code |
 
@@ -16,15 +16,15 @@ board, but with analogies, sliders and a live demo instead of six notebooks.
 | Time | Part | Slides | Hands-on |
 |---|---|---|---|
 | 0:00 | Welcome, edge AI, **live demo** | 1–8 | try the board |
-| 0:25 | How a machine learns | 9–17 | lab station 1 (5 min) |
-| 1:05 | Why shrink? The challenge | 18–20 | |
-| 1:15 | *Break* | | |
-| 1:25 | Quantization | 21–28 | lab station 3, notebook part 2 (10 min) |
-| 2:05 | Pruning | 29–35 | lab station 4, notebook part 3 (10 min) |
+| 0:25 | How a machine learns: neurons, loss, gradient descent, backpropagation | 9–21 | lab station 1 (5 min) |
+| 1:10 | Why shrink? The challenge | 22–24 | |
+| 1:20 | *Break* | | |
+| 1:30 | Quantization | 25–32 | lab station 3, notebook part 2 (10 min) |
+| 2:05 | Pruning | 33–39 | lab station 4, notebook part 3 (10 min) |
 | 2:40 | *Break* | | |
-| 2:50 | Knowledge distillation | 36–42 | lab station 5, notebook part 4 (10 min) |
-| 3:25 | Putting it together, challenge, **demo** | 43–47 | lab station 6, notebook part 5 (15 min) |
-| 3:50 | Cheat sheet, quiz, next steps | 48–50 | |
+| 2:50 | Knowledge distillation | 40–46 | lab station 5, notebook part 4 (10 min) |
+| 3:25 | Putting it together, challenge, **demo** | 47–51 | lab station 6, notebook part 5 (15 min) |
+| 3:50 | Cheat sheet, quiz, next steps | 52–54 | |
 
 Lab station 2 (the network) goes with slide 14 and needs no separate time.
 

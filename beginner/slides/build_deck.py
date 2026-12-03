@@ -67,6 +67,28 @@ def chart(s, kind, cats, series, x, y, w, h, colors=(DARK, RED), legend=True, la
     return c
 
 
+def xy(s, xs, ys, x, y, w, h, color, title, vmin=None, vmax=None):
+    """Line chart with a true numeric x axis (epochs), so uneven samples are spaced correctly."""
+    from pptx.chart.data import XyChartData
+    from pptx.enum.chart import XL_MARKER_STYLE
+    cd = XyChartData(); ser = cd.add_series(title)
+    for a, b in zip(xs, ys): ser.add_data_point(a, b)
+    c = s.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER_LINES, Inches(x), Inches(y), Inches(w), Inches(h), cd).chart
+    c.font.name = BODY; c.font.size = Pt(11); c.font.color.rgb = DARK; c.has_legend = False
+    c.has_title = True; c.chart_title.text_frame.text = title
+    r = c.chart_title.text_frame.paragraphs[0].runs[0]; r.font.size = Pt(13); r.font.name = BOLD; r.font.bold = True
+    va, ca = c.value_axis, c.category_axis
+    va.has_major_gridlines = True; va.major_gridlines.format.line.color.rgb = LIGHT; va.tick_labels.font.color.rgb = MUTED
+    if vmin is not None: va.minimum_scale = vmin
+    if vmax is not None: va.maximum_scale = vmax
+    ca.minimum_scale = 0; ca.maximum_scale = 50; ca.major_unit = 10; ca.tick_labels.font.color.rgb = MUTED
+    sr = c.plots[0].series[0]; sr.smooth = False
+    sr.format.line.color.rgb = color; sr.format.line.width = Pt(2.5)
+    sr.marker.style = XL_MARKER_STYLE.CIRCLE; sr.marker.size = 6
+    sr.marker.format.fill.solid(); sr.marker.format.fill.fore_color.rgb = color; sr.marker.format.line.color.rgb = color
+    return c
+
+
 def stat(s, x, y, w, big, small, color=RED, size=40):
     text(s, x, y, w, 0.8, big, size=size, bold=True, color=color, font="Poppins ExtraBold")
     text(s, x, y + 0.85, w, 0.7, small, size=13, color=MUTED)
@@ -235,7 +257,8 @@ s = d.content("A neuron: multiply, add, decide",
               notes="The building block. A neuron gets numbers in. Each input has its own weight: how important that input "
                     "is. Multiply each input by its weight, add them all up, add a bias (a fixed extra amount). If the "
                     "result is positive, pass it on; if negative, pass on 0. Work through the example on the slide with the "
-                    "group. The weights are what the network learns.")
+                    "group. The weights are what the network learns. The 'negative becomes 0' step is called the activation "
+                    "function (this one is named ReLU): without it, stacking layers would add nothing.")
 for i, (v, w) in enumerate([("0.5", "× 2"), ("1.0", "× –1"), ("2.0", "× 0.5")]):
     y = Y0 + 0.2 + i * 1.25
     box(s, X0, y, 0.9, 0.9, fill=LIGHT, label=v, size=15, bold=True, shape=MSO_SHAPE.OVAL)
@@ -256,7 +279,8 @@ s = d.content("A network: neurons in layers",
               notes="Our network has four layers. 300 numbers in. 64 neurons each look at all 300 inputs. 32 neurons look at "
                     "those 64. Then 5 outputs, one score per gesture: the highest score wins. The picture shows how strongly "
                     "each neuron reacts to one wave gesture (darker = stronger). Nobody designed what each neuron does: "
-                    "training figured it out.")
+                    "training figured it out. The 5 scores are turned into percentages that add up to 100% by a step called "
+                    "softmax; that's what the lab shows as 'The AI says'.")
 picture(s, IMG + "network.png", X0, Y0, h=4.55)
 points(s, 8.8, Y0 + 0.1, X1 - 8.8, [("300 numbers in", "one gesture"), ("64 neurons", "each sees all 300 inputs"),
                                     ("32 neurons", "each sees all 64"), ("5 scores out", "highest score wins")], size=13)
@@ -264,7 +288,8 @@ points(s, 8.8, Y0 + 0.1, X1 - 8.8, [("300 numbers in", "one gesture"), ("64 neur
 s = d.content("Training: learning from mistakes",
               notes="At the start all weights are random, so the answers are random. Then: show an example, let the network "
                     "guess, compare with the right answer, and nudge every weight a tiny bit in the direction that makes the "
-                    "answer better. Repeat for all 2,800 examples, about 100 times over. That takes under a minute on a laptop. "
+                    "answer better. Repeat for all 2,800 examples, dozens of times over. That takes under a minute on a laptop. The next "
+                    "slides open up this loop: the loss, gradient descent, backpropagation, batches and epochs. "
                     "Training happens on the laptop, never on the board: the board only uses the finished network.")
 steps = ["Show an example", "The network guesses", "Compare with the right answer", "Nudge all weights a little"]
 pos = [(X0 + 3.4, Y0), (X0 + 6.6, Y0 + 1.5), (X0 + 3.4, Y0 + 3.0), (X0 + 0.2, Y0 + 1.5)]
@@ -273,6 +298,101 @@ for i, (lab, (x, y)) in enumerate(zip(steps, pos)):
 arrow(s, X0 + 6.45, Y0 + 0.5, X0 + 7.6, Y0 + 1.45); arrow(s, X0 + 7.6, Y0 + 2.5, X0 + 6.45, Y0 + 3.4)
 arrow(s, X0 + 3.35, Y0 + 3.4, X0 + 1.7, Y0 + 2.5); arrow(s, X0 + 1.7, Y0 + 1.45, X0 + 3.35, Y0 + 0.5)
 text(s, X0 + 3.4, Y0 + 1.55, 3.0, 0.9, ["Repeat thousands", "of times"], size=14, color=RED, bold=True, align=PP_ALIGN.CENTER)
+
+s = d.content("How wrong? The loss",
+              notes="To learn from mistakes, the network needs to know how wrong it is, as one number: the loss. We look at "
+                    "the percentage the network gives to the RIGHT answer. Sure and right: loss close to 0. Unsure: loss "
+                    "around 1. Sure and wrong: a big loss, so confident mistakes are punished hardest. (For the curious: "
+                    "this loss is called cross-entropy, it is minus the logarithm of that percentage.) Training means: make "
+                    "the average loss over all training examples as small as possible.")
+text(s, X0, Y0, 6.4, 0.4, "The right answer is wave. The network says:", size=15, bold=True)
+for i, (p, loss, lab) in enumerate([(0.90, 0.11, "sure and right"), (0.30, 1.20, "unsure"), (0.01, 4.61, "sure and wrong")]):
+    y = Y0 + 0.65 + i * 1.05
+    text(s, X0, y + 0.1, 1.6, 0.4, f"wave {round(p * 100)}%", size=15, bold=True, color=RED)
+    text(s, X0 + 1.65, y + 0.12, 1.9, 0.4, lab, size=13, color=MUTED)
+    box(s, X0 + 3.6, y + 0.1, 0.25 + 2.6 * loss / 4.61, 0.45, fill=RED if i == 2 else (GRAY if i == 1 else LIGHT),
+        shape=MSO_SHAPE.RECTANGLE)
+    text(s, X0 + 3.95 + 2.6 * loss / 4.61, y + 0.12, 1.4, 0.4, f"loss {loss:.2f}", size=14, bold=True)
+text(s, X0 + 3.6, Y0 + 3.85, 4, 0.35, "the loss: how wrong", size=12, color=MUTED)
+box(s, 9.95, Y0 + 0.6, X1 - 9.95, 3.1, fill=PINK, align=PP_ALIGN.LEFT, margin=0.25, size=14, label=[
+    [("Loss", {"bold": True, "color": RED})], "One number that says how wrong the network is.", "",
+    [("Training", {"bold": True, "color": RED})], "Make the average loss over all examples as small as possible."])
+
+s = d.content("Gradient descent: walking downhill in the fog",
+              notes="How do we make the loss smaller? Imagine standing on a mountain in thick fog, wanting to reach the "
+                    "valley. You can't see it, but you can feel which way the ground slopes under your feet. So you take a "
+                    "step downhill, feel again, take another step. That's gradient descent. The gradient is the slope: for "
+                    "every weight, it says in which direction and how strongly the loss changes. The step size is called the "
+                    "learning rate: too small and you need forever, too big and you jump over the valley. The picture shows "
+                    "one weight; our network does this for 21,509 weights at once. We use a smarter variant called Adam, "
+                    "but the idea is the same.")
+from pptx.chart.data import XyChartData
+cd = XyChartData()
+curve = cd.add_series("loss")
+for k in range(41):
+    w = k * 0.1; curve.add_data_point(w, 0.8 * (w - 1.5) ** 2 + 0.3)
+steps = cd.add_series("steps")
+w = 3.8
+for _ in range(6):
+    steps.add_data_point(w, 0.8 * (w - 1.5) ** 2 + 0.3); w -= 0.35 * 1.6 * (w - 1.5)
+c = s.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER_LINES_NO_MARKERS, Inches(X0), Inches(Y0), Inches(6.4), Inches(4.5), cd).chart
+c.font.name = BODY; c.font.size = Pt(12); c.has_legend = False
+c.has_title = True; c.chart_title.text_frame.text = "Loss for different values of one weight"
+r = c.chart_title.text_frame.paragraphs[0].runs[0]; r.font.size = Pt(13); r.font.name = BOLD; r.font.bold = True
+c.value_axis.has_major_gridlines = False; c.value_axis.tick_labels.font.size = Pt(11); c.value_axis.minimum_scale = 0
+c.category_axis.tick_labels.font.size = Pt(11); c.category_axis.minimum_scale = 0; c.category_axis.maximum_scale = 4
+c.value_axis.has_title = True; c.value_axis.axis_title.text_frame.text = "loss"
+c.category_axis.has_title = True; c.category_axis.axis_title.text_frame.text = "value of the weight"
+for ax in (c.value_axis, c.category_axis):
+    rr = ax.axis_title.text_frame.paragraphs[0].runs[0]; rr.font.size = Pt(12); rr.font.name = BODY; rr.font.bold = False
+s0, s1 = c.plots[0].series
+s0.format.line.color.rgb = DARK; s0.format.line.width = Pt(2.5); s0.smooth = True
+s1.format.line.color.rgb = RED; s1.format.line.width = Pt(1.5)
+from pptx.enum.chart import XL_MARKER_STYLE
+s1.marker.style = XL_MARKER_STYLE.CIRCLE; s1.marker.size = 10
+s1.marker.format.fill.solid(); s1.marker.format.fill.fore_color.rgb = RED; s1.marker.format.line.color.rgb = RED
+points(s, 9.0, Y0 + 0.1, X1 - 9.0, [("Feel the slope", "the gradient: which way is downhill for each weight?"),
+                                    ("Take a step", "move every weight a little bit downhill"),
+                                    ("Step size", "the learning rate: too big and you jump over the valley"),
+                                    ("Repeat", "until the loss stops going down")], size=13)
+
+s = d.content("Backpropagation: passing the blame backwards",
+              notes="Gradient descent needs the slope for every single weight: which weights caused the mistake, and how "
+                    "much? Backpropagation finds out. First the gesture goes forward through the network and gives an answer. "
+                    "Then the error at the answer is passed backwards, layer by layer: the 5 outputs blame the 32 neurons "
+                    "that fed them, those blame the 64 before them, and so on. Each weight gets its share of the blame, "
+                    "which is exactly its slope. One backward sweep gives all 21,509 slopes at once. (The math behind it "
+                    "is the chain rule from calculus; you don't need it today.)")
+layers = [("300", "inputs"), ("64", "neurons"), ("32", "neurons"), ("5", "answers")]
+for i, (n, lab) in enumerate(layers):
+    x = X0 + 0.2 + i * 2.1
+    box(s, x, Y0 + 1.2, 1.6, 1.5, fill=LIGHT, label=[[(n, {"bold": True, "size": 20})], lab], size=13)
+box(s, X0 + 0.2 + 4 * 2.1, Y0 + 1.2, 1.6, 1.5, fill=RED, label=[[("loss", {"bold": True, "size": 18})], "how wrong?"],
+    size=13, color=WHITE)
+arrow(s, X0 + 0.4, Y0 + 0.75, X0 + 9.9, Y0 + 0.75, color=DARK, width=3)
+text(s, X0 + 0.4, Y0 + 0.2, 9, 0.45, "1. Forward: the gesture goes in, an answer comes out", size=14, bold=True)
+arrow(s, X0 + 9.9, Y0 + 3.15, X0 + 0.4, Y0 + 3.15, color=RED, width=3)
+text(s, X0 + 0.4, Y0 + 3.3, 9.5, 0.45, "2. Backward: the blame for the mistake is passed back, layer by layer",
+     size=14, bold=True, color=RED)
+text(s, X0 + 0.4, Y0 + 3.85, 10, 0.7, "3. Every weight now knows its share of the blame (its slope), and takes a small step "
+     "downhill. That's one training step.", size=14)
+
+s = d.content("Training in rounds: batches and epochs",
+              notes="The network doesn't take a step after every single example, nor only after all of them. It looks at a "
+                    "small batch of 64 gestures, averages their loss, and then takes one step. 2,800 examples / 64 = 44 steps. "
+                    "One pass through all the training examples is called an epoch. The chart is the real training of our "
+                    "network: the loss drops fast in the first few epochs, then slowly. After every epoch we check the "
+                    "validation set (next slide); when it hadn't improved for 25 epochs, training stopped (early stopping) and "
+                    "kept the best version, from epoch 20. That took about 2,000 steps and some 20 seconds on a laptop.")
+ep = [1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 45]          # real training run of the baseline (seed 0)
+loss_h = [0.868, 0.274, 0.204, 0.139, 0.122, 0.111, 0.086, 0.070, 0.070, 0.053, 0.057]
+val_h = [89.5, 93.0, 95.2, 96.0, 95.7, 96.3, 97.0, 97.7, 97.0, 97.0, 97.7]
+xy(s, ep, loss_h, X0, Y0, 5.2, 4.5, RED, "Loss per epoch (training)", vmin=0)
+xy(s, ep, val_h, X0 + 5.3, Y0, 5.2, 2.6, DARK, "Validation accuracy (%) per epoch", vmin=85, vmax=100)
+for i, (big, small) in enumerate([("64", "gestures per batch: one step"), ("44", "steps per epoch"),
+                                  ("45", "epochs, then it stopped")]):
+    text(s, X0 + 5.5 + i * 1.75, Y0 + 2.85, 1.7, 0.6, big, size=28, bold=True, color=RED, font="Poppins ExtraBold")
+    text(s, X0 + 5.5 + i * 1.75, Y0 + 3.5, 1.65, 0.9, small, size=12, color=MUTED)
 
 s = d.content("Did it learn, or just memorise?",
               notes="A student who memorises the exam questions isn't necessarily good at the subject. Same for networks. So we "

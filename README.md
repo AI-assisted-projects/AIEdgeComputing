@@ -36,7 +36,7 @@ needs), on a laptop CPU in well under two minutes.
 
 `beginner/` holds a short, interactive version of this course that explains every
 idea from scratch: an interactive lab page that runs the gesture network in the browser
-(`beginner/lab/index.html`), an optional run-only notebook, and a 50-slide deck
+(`beginner/lab/index.html`), an optional run-only notebook, and a 54-slide deck
 with a timetable and speaker notes. See `beginner/README.md`.
 
 ## Getting started
