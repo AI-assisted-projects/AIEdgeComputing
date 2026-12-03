@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge AI Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a workshop bench, calm but lively, one thing to try per station
+   IDEA a lab bench next to the Arduino: every station is a dial you turn on the real model
+   PICTURE per station one large live drawing of the real network (signals, number grid, weight map, teacher's bars)
+   COLOUR VIVES red #D9222A on black and white, as in the course slides; grey for "before"
+   TYPE Poppins ExtraBold titles + Poppins Light body, like the VIVES template
+   LAYOUT black title band with the red arc; stations stack; each: drawing left, dial + readouts right; phone: title, drawing, dial */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1f1);--soft:light-dark(#f2f2f2,#1e1e1e);--line:light-dark(#d6d6d6,#3a3a3a);--mute:light-dark(#6b6b6b,#a5a5a5);--red:#D9222A;--pink:light-dark(#f8d9da,#4a1c1e);--band:#0d0d0d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16.5px/1.6 Poppins,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+b,strong{font-weight:600}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:19px;letter-spacing:0}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff;position:relative;overflow:hidden}
+header svg.arc{position:absolute;right:-6%;top:-55%;width:44%;height:170%;pointer-events:none}
+@media(min-width:861px){header .wrap>*:not(.facts){max-width:62%}}
+@media(max-width:860px){header svg.arc{display:none}}
+header .wrap{position:relative}
+header p{color:#e6e6e6;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:22px;max-width:980px}
+.facts div{border-top:2px solid var(--red);padding-top:8px}
+.facts b{display:block;font-size:26px;font-weight:800;white-space:nowrap}
+.facts span{font-size:14px;color:#cfcfcf}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto;max-width:1300px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:400;font-size:15px;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--pink);outline:none}
+nav a b{color:var(--red);font-weight:800;margin-right:6px}
+section{border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--soft)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:18px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px}
+section:nth-of-type(even) .panel,section:nth-of-type(even) .read div{background:var(--bg)}
+.fig{position:relative;min-height:340px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Poppins,system-ui,sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.lead{font-size:18px}
+.kicker{color:var(--red);font-weight:800;font-size:15px;margin-bottom:6px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:14px 0}
+.read div{background:var(--soft);border-radius:8px;padding:10px 12px}
+.read b{display:block;font-size:28px;font-weight:800;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read span{font-size:13.5px;color:var(--mute)}
+.read .hot b{color:var(--red)}
+label{font-weight:600;display:block;margin:10px 0 2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px}
+button{font:600 15px Poppins,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--pink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.main{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default;background:var(--bg)}
+select{font:400 16px Poppins,system-ui,sans-serif;min-height:44px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bars div.r{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:5px 0;font-size:14.5px}
+.bars .t{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+section:nth-of-type(even) .bars .t{background:var(--line)}
+.bars .t i{display:block;height:100%;background:var(--ink);transition:width .35s}
+.bars .r.win .t i{background:var(--red)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+.verdict{font-weight:600;min-height:1.6em}
+.good{color:#1d8a4a}.bad{color:var(--red)}
+.dumb .r{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;margin:14px 0}
+.dumb .t{position:relative;height:30px;border-bottom:1px solid var(--line)}
+.dumb .t i{position:absolute;top:9px;width:12px;height:12px;border-radius:50%;margin-left:-6px}
+.dumb .t i.a{background:var(--mute)}.dumb .t i.b{background:var(--red)}
+.dumb .t s{position:absolute;top:14px;height:3px;background:var(--pink)}
+.dumb .r>span:first-child{white-space:nowrap}
+.dumb .t em{position:absolute;top:4px;font-style:normal;font-size:13px;white-space:nowrap}
+.dumb .t em.lo{transform:translateX(calc(-100% - 12px))}
+.dumb .t em.hi{transform:translateX(12px);font-weight:600}
+.meter{height:26px;background:var(--soft);border-radius:6px;position:relative;margin:8px 0 4px;overflow:hidden}
+section:nth-of-type(even) .meter{background:var(--line)}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .3s}
+.meter u{position:absolute;top:0;bottom:0;width:3px;background:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--c)}
+footer{background:var(--band);color:#ddd;font-size:14px}
+footer a{color:#fff}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:300px}.read b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="arc" viewBox="0 0 400 400" aria-hidden="true"><path d="M20 120 C 60 330, 340 330, 380 120" fill="none" stroke="#D9222A" stroke-width="46" stroke-linecap="round"/></svg>
+  <div class="wrap">
+    <h1>Edge AI Lab: shrink a gesture AI<br>until it fits on an Arduino</h1>
+    <p class="lead">A real neural network recognises five hand gestures from a motion sensor. It is too big for the tiny computer on an Arduino. Turn the dials at each station and see what it costs to make it smaller.</p>
+    <div class="facts">
+      <div><b id="fParams">21,509</b><span>numbers inside the network</span></div>
+      <div><b id="fKB">84 KB</b><span>as 32-bit decimal numbers</span></div>
+      <div><b>256 KB</b><span>working memory on the Arduino Nano 33 BLE Sense</span></div>
+      <div><b>≤ 10 KB</b><span>our goal, while staying just as accurate</span></div>
+    </div>
+  </div>
+</header>
+<nav><div class="scroll">
+  <a href="#gesture"><b>1</b>Gestures</a><a href="#network"><b>2</b>The network</a><a href="#quantize"><b>3</b>Quantization</a><a href="#prune"><b>4</b>Pruning</a><a href="#distill"><b>5</b>Distillation</a><a href="#challenge"><b>6</b>Challenge</a>
+</div></nav>
+<p id="loading" class="band note">Loading the network and 200 test gestures…</p>
+
+<section id="gesture" class="band"><div class="wrap">
+  <div class="kicker">Station 1</div>
+  <h2>Can you read a gesture from sensor data?</h2>
+  <p>The board measures its own movement 50 times per second: acceleration along three axes (in g) and rotation speed around three axes (in degrees per second). One gesture is one second of that: 50 × 6 = <b>300 numbers</b>. The five gestures are <b>punch</b> (forward and back), <b>lift</b> (up and down), <b>wave</b> (side to side), <b>circle</b> (a vertical circle) and <b>twist</b> (turn the wrist).</p>
+  <div class="grid">
+    <div class="panel"><div class="fig" id="gFig" style="min-height:380px"><svg id="gSvg" role="img" aria-label="Six sensor signals of one gesture"></svg></div>
+      <div class="legend"><span style="--c:var(--red)">x (forward)</span><span style="--c:var(--ink)">y (left)</span><span style="--c:var(--mute)">z (up)</span></div></div>
+    <div>
+      <h3>Your guess</h3>
+      <div class="row" id="guessBtns"></div>
+      <p class="verdict" id="guessVerdict" aria-live="polite">Look at the curves and pick a gesture.</p>
+      <div class="bars" id="aiBars" hidden></div>
+      <div class="row" style="margin-top:10px"><button class="main" id="nextG">Next gesture</button></div>
+      <div class="read"><div><b id="scoreYou">0 / 0</b><span>you</span></div><div class="hot"><b id="scoreAI">0 / 0</b><span>the AI</span></div></div>
+      <p class="note">Hard for a person, easy for a network that has seen 2,800 examples. Nobody wrote rules for it: it <i>learned</i> the patterns from examples. That is what machine learning means.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="network" class="band"><div class="wrap">
+  <div class="kicker">Station 2</div>
+  <h2>Inside the network: just multiply and add</h2>
+  <p>Every circle is a <b>neuron</b>. A neuron multiplies each incoming number by its own <b>weight</b>, adds everything up, adds a <b>bias</b>, and passes the result on if it is positive. Training means tuning those 21,509 weights and biases until the answers are right. The darker a circle, the more strongly it reacts to the gesture from station 1.</p>
+  <div class="grid">
+    <div class="panel"><div class="fig" id="nFig" style="min-height:400px"><svg id="nSvg" role="img" aria-label="The four layers of the network with the current gesture flowing through"></svg></div></div>
+    <div>
+      <h3>Where the 21,509 numbers live</h3>
+      <div class="bars" id="layerBars"></div>
+      <p>Each number is stored as a 32-bit decimal (a <i>float</i>): 4 bytes. 21,509 × 4 bytes ≈ <b>84 KB</b>. For each gesture, the board must do about 21,400 multiplications.</p>
+      <p class="note">Why does that matter on the edge? The board has 256 KB of working memory for everything (sensor data, program, network), runs at 64 MHz and lives on a battery. A smaller network means more room, faster answers and less energy used.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="quantize" class="band"><div class="wrap">
+  <div class="kicker">Station 3</div>
+  <h2>Quantization: store each weight with fewer bits</h2>
+  <p>A weight like 0.08371926 doesn't need eight digits. Quantization rounds every weight to one of a small set of evenly spaced levels, so it fits in 8, 4 or even 2 bits instead of 32. Each neuron gets its own scale, so the levels fit its weights. The red dots below are the 64 weights of one neuron after rounding. The grey dots show their original values.</p>
+  <div class="grid">
+    <div class="panel"><div class="fig" id="qFig"><svg id="qSvg" role="img" aria-label="Weights of one neuron snapped to the quantization levels"></svg></div></div>
+    <div>
+      <label for="qBits">Bits per weight: <span id="qBitsTxt">8</span></label>
+      <input type="range" id="qBits" min="0" max="5" step="1" value="3">
+      <div class="ticks"><span>2</span><span>3</span><span>4</span><span>8</span><span>16</span><span>32</span></div>
+      <div class="read"><div class="hot"><b id="qAcc">–</b><span>accuracy on 200 test gestures</span></div><div><b id="qSize">–</b><span>model size</span></div><div><b id="qLevels">–</b><span>levels per neuron</span></div></div>
+      <p class="verdict" id="qVerdict"></p>
+      <p class="note">This is rounding <i>after</i> training. At 2 or 3 bits, retraining the network while rounding is switched on helps it adapt; in the full course that brought 2-bit weights back to about 96%. On the board, 8 bits is the sweet spot: the processor computes with whole numbers faster than with decimals.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="prune" class="band"><div class="wrap">
+  <div class="kicker">Station 4</div>
+  <h2>Pruning: cut the weights that hardly matter</h2>
+  <p>Many weights are close to zero, so they barely change the result. Pruning sets the smallest ones to exactly zero, and zeros don't need to be stored. The picture is the middle layer (64 → 32 neurons, 2,048 weights): each square is one weight, red for positive, black for negative, empty when pruned.</p>
+  <div class="grid">
+    <div class="panel"><div class="fig" id="pFig" style="min-height:0;aspect-ratio:2/1.05"><canvas id="pCan" role="img" aria-label="Weight map of the middle layer with pruned weights removed"></canvas></div></div>
+    <div>
+      <label for="pSp">Weights removed: <span id="pSpTxt">0%</span></label>
+      <input type="range" id="pSp" min="0" max="6" step="1" value="0">
+      <div class="ticks"><span>0</span><span>50</span><span>70</span><span>80</span><span>90</span><span>95</span><span>98</span></div>
+      <div class="read"><div><b id="pAccNo">–</b><span>just cut</span></div><div class="hot"><b id="pAccRe">–</b><span>cut, then retrained briefly</span></div><div><b id="pSize">–</b><span>size (32-bit, zeros skipped)</span></div></div>
+      <p class="verdict" id="pVerdict"></p>
+      <p class="note">Both numbers are measured on the same 200 test gestures. Retraining can't run in a browser, so those results were computed beforehand: after cutting, the network trains for a short while longer so the remaining weights can make up for the lost ones. Storing <i>which</i> weights survived costs 2 bytes each, which is why the size drops less than the number of weights.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="distill" class="band"><div class="wrap">
+  <div class="kicker">Station 5</div>
+  <h2>Distillation: a small student learns from a big teacher</h2>
+  <p>A big, accurate <b>teacher</b> network (<span id="tParams">32,485</span> numbers, about 26 times the work per gesture) is too slow for the board. Instead of only telling a small <b>student</b> network “this is a wave”, we let it copy the teacher's full opinion: “mostly wave, a bit like circle”. Those hints carry extra information. The <b>temperature</b> makes the hints more visible.</p>
+  <div class="grid">
+    <div class="panel">
+      <div class="row"><button id="dPrev" aria-label="Previous example">‹</button><select id="dPick" aria-label="Choose a test gesture"></select><button id="dNext" aria-label="Next example">›</button></div>
+      <label for="dT">Temperature: <span id="dTTxt">1</span></label>
+      <input type="range" id="dT" min="1" max="10" step="1" value="1">
+      <div class="bars" id="dBars"></div>
+      <p class="note">Red bar: the right answer. Bar lengths: what the teacher believes. For most gestures the teacher is almost certain at temperature 1; this example starts on one where it hesitates. Turn the temperature up and the small hints about similar gestures become visible.</p>
+    </div>
+    <div>
+      <h3>Does copying the teacher help?</h3>
+      <p>A tiny student (<span id="sHidden">16 → 8</span> hidden neurons, <span id="sParams">–</span> numbers) trained on fewer or more examples per gesture, mean of 3 runs on 600 test gestures:</p>
+      <div class="dumb" id="dDumb"></div>
+      <div class="legend"><span style="--c:var(--mute)">alone</span><span style="--c:var(--red)">with the teacher</span></div>
+      <p class="note" style="margin-top:10px">The teacher helps most when examples are scarce, which is the usual situation when you record your own gestures.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="challenge" class="band"><div class="wrap">
+  <div class="kicker">Station 6</div>
+  <h2>The challenge: 10 KB without losing accuracy</h2>
+  <p>Combine pruning and quantization on the full network. Goal: <b>at most 10 KB</b> and at most 1 percentage point less accurate than the original (<span id="cBase">–</span> on these 200 gestures). These numbers are live, without any retraining. Too easy? Try it with 8 bits, the format the Arduino code computes with.</p>
+  <div class="grid">
+    <div class="panel">
+      <h3>Size</h3>
+      <div class="meter" aria-hidden="true"><i id="cMeter"></i><u id="cLimit"></u></div>
+      <div class="ticks"><span>0 KB</span><span>10 KB goal</span><span>84 KB</span></div>
+      <h3 style="margin-top:22px">Accuracy</h3>
+      <div class="meter" aria-hidden="true"><i id="cAccM"></i><u id="cAccL"></u></div>
+      <div class="ticks"><span>0%</span><span>goal</span><span>100%</span></div>
+      <div class="read"><div><b id="cSize">–</b><span>size</span></div><div class="hot"><b id="cAcc">–</b><span>accuracy</span></div><div><b id="cX">–</b><span>smaller than the original</span></div></div>
+      <p class="verdict" id="cVerdict" aria-live="polite"></p>
+    </div>
+    <div>
+      <label for="cBits">Bits per weight: <span id="cBitsTxt">32</span></label>
+      <input type="range" id="cBits" min="0" max="5" step="1" value="5">
+      <div class="ticks"><span>2</span><span>3</span><span>4</span><span>8</span><span>16</span><span>32</span></div>
+      <label for="cSp">Weights removed: <span id="cSpTxt">0%</span></label>
+      <input type="range" id="cSp" min="0" max="95" step="5" value="0">
+      <div class="ticks"><span>0%</span><span>50%</span><span>95%</span></div>
+      <div class="row" style="margin-top:12px"><button id="cReset">Reset</button><button id="cTry">Show a solution</button></div>
+      <p class="note" style="margin-top:12px">The full course pipeline, with retraining after each step, gets further: distill into a small student, prune it, store it in 8 bits. Result: about <b>7.7 KB at 96%</b>, 11 times smaller, running on the board in a few milliseconds.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Part of the beginner course <i>AI on the Edge</i>. The network, its test gestures and the retraining results come from the course's notebooks (synthetic gesture data from a physics simulator). Everything on this page runs in your browser.</p>
+</div></footer>
+
+<script src="lab_data.js"></script>
+<script>
+{
+const D = window.LAB_DATA;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => (100 * v).toFixed(1) + "%";
+const kb = b => b >= 10240 ? (b / 1024).toFixed(0) + " KB" : (b / 1024).toFixed(1) + " KB";
+// resolve a CSS colour variable (which may use light-dark()) to a plain rgb() value, for SVG and canvas
+const probe = document.createElement("i"); probe.style.display = "none"; document.body.appendChild(probe);
+const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+const BITS = [2, 3, 4, 8, 16, 32];
+const SPARS = [0, ...D.pruning.sparsity];
+const G = D.gestures;
+const N = D.test.y.length;
+$("loading").remove();
+
+// ---------- the network in plain JavaScript ----------
+const base = D.baseline.layers.map(l => ({W: l.W.map(r => Float64Array.from(r)), b: Float64Array.from(l.b)}));
+const X = D.test.X.map(r => Float64Array.from(r));
+const NB = base.reduce((s, l) => s + l.b.length, 0);
+const NW = base.reduce((s, l) => s + l.W.length * l.W[0].length, 0);
+function forward(layers, x) {
+  const acts = [];
+  let h = x;
+  layers.forEach((l, k) => {
+    const out = new Float64Array(l.b.length);
+    for (let o = 0; o < out.length; o++) {
+      const w = l.W[o]; let s = l.b[o];
+      for (let i = 0; i < w.length; i++) s += w[i] * h[i];
+      out[o] = k < layers.length - 1 ? Math.max(0, s) : s;   // ReLU except after the last layer
+    }
+    acts.push(out); h = out;
+  });
+  return acts;
+}
+const softmax = (z, T = 1) => { const m = Math.max(...z); const e = Array.from(z, v => Math.exp((v - m) / T)); const s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); };
+const argmax = a => a.reduce((bi, v, i) => v > a[bi] ? i : bi, 0);
+function accuracy(layers) { let ok = 0; for (let n = 0; n < N; n++) if (argmax(forward(layers, X[n]).at(-1)) === D.test.y[n]) ok++; return ok / N; }
+const baseAcc = accuracy(base);
+
+// per-neuron (per-row) symmetric rounding to 2^(bits-1)-1 levels each side
+function quantRow(w, bits) {
+  if (bits >= 32) return {q: w, scale: 0};
+  const levels = 2 ** (bits - 1) - 1;
+  let m = 0; for (const v of w) m = Math.max(m, Math.abs(v));
+  const scale = m / levels || 1;
+  return {q: w.map(v => Math.round(v / scale) * scale), scale};
+}
+const allAbs = Float64Array.from(base.flatMap(l => l.W.flatMap(r => Array.from(r, Math.abs)))).sort();
+function compress(bits, sparsity) {
+  const thr = sparsity > 0 ? allAbs[Math.floor(sparsity * allAbs.length) - 1] : -1;
+  let nz = 0;
+  const layers = base.map(l => ({b: l.b, W: l.W.map(r => {
+    const kept = r.map(v => Math.abs(v) > thr ? v : 0);
+    for (const v of kept) if (v !== 0) nz++;
+    return quantRow(kept, bits).q;
+  })}));
+  const dense = NW * bits / 8, sparse = nz * (bits / 8 + 2);
+  return {layers, nz, bytes: Math.min(dense, sparse) + NB * 4};
+}
+$("fParams").textContent = D.baseline.params.toLocaleString("en");
+$("fKB").textContent = kb(D.baseline.params * 4);
+
+// ---------- 1. gestures ----------
+let cur = 0, you = [0, 0], ai = [0, 0], answered = false;
+const order = Array.from({length: N}, (_, i) => i);
+const raw = n => { const x = X[n], r = []; for (let t = 0; t < 50; t++) r.push(D.channels.map((_, c) => x[t * 6 + c] * D.channel_std[c] + D.channel_mean[c])); return r; };
+function drawGesture() {
+  const s = $("gSvg"), W = s.clientWidth, H = s.clientHeight, r = raw(order[cur]);
+  const cols = [css("--red"), css("--ink"), css("--mute")];
+  const panels = [{t: "Acceleration (g)", c: [0, 1, 2]}, {t: "Rotation speed (°/s)", c: [3, 4, 5]}];
+  const L = 52, R = 12, ph = (H - 70) / 2;
+  let out = "";
+  panels.forEach((p, k) => {
+    const top = 22 + k * (ph + 36);
+    const vals = p.c.flatMap(c => r.map(v => v[c]));
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad;
+    const y = v => top + ph - (v - lo) / (hi - lo) * ph, x = t => L + t / 49 * (W - L - R);
+    out += `<text x="${L}" y="${top - 8}" style="font-weight:600">${p.t}</text>`;
+    out += `<line x1="${L}" x2="${W - R}" y1="${top + ph}" y2="${top + ph}" stroke="${css("--line")}"/>`;
+    [lo + pad, hi - pad].forEach(v => out += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" style="font-size:12px">${Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1)}</text>`);
+    if (lo < 0 && hi > 0) out += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="${css("--line")}" stroke-dasharray="3 4"/>`;
+    p.c.forEach((c, j) => out += `<polyline fill="none" stroke="${cols[j]}" stroke-width="2.2" stroke-linejoin="round" points="${r.map((v, t) => x(t).toFixed(1) + "," + y(v[c]).toFixed(1)).join(" ")}"/>`);
+  });
+  out += `<text x="${W - R}" y="${H - 4}" text-anchor="end" style="font-size:12px">1 second →</text>`;
+  s.innerHTML = out;
+}
+function showAI() {
+  const z = forward(base, X[order[cur]]).at(-1), p = softmax(z), win = argmax(p);
+  $("aiBars").hidden = false;
+  $("aiBars").innerHTML = "<h3>The AI says</h3>" + p.map((v, i) => `<div class="r ${i === win ? "win" : ""}"><span>${esc(G[i])}</span><span class="t"><i style="width:${(100 * v).toFixed(1)}%"></i></span><span class="v">${(100 * v).toFixed(0)}%</span></div>`).join("");
+  return win;
+}
+$("guessBtns").innerHTML = G.map((g, i) => `<button data-g="${i}">${esc(g)}</button>`).join("");
+$("guessBtns").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || answered) return;
+  answered = true;
+  const truth = D.test.y[order[cur]], g = +b.dataset.g, win = showAI();
+  you[1]++; ai[1]++; if (g === truth) you[0]++; if (win === truth) ai[0]++;
+  $("guessVerdict").innerHTML = `${g === truth ? '<span class="good">Right!</span>' : '<span class="bad">Not quite.</span>'} It was a <b>${esc(G[truth])}</b>.`;
+  $("scoreYou").textContent = you.join(" / "); $("scoreAI").textContent = ai.join(" / ");
+  [...$("guessBtns").children].forEach(x => x.disabled = true);
+});
+$("nextG").addEventListener("click", () => {
+  cur = (cur + 1) % N; answered = false; $("aiBars").hidden = true;
+  $("guessVerdict").textContent = "Look at the curves and pick a gesture.";
+  [...$("guessBtns").children].forEach(x => x.disabled = false);
+  drawGesture(); drawNet();
+});
+
+// ---------- 2. network ----------
+$("layerBars").innerHTML = base.map((l, k) => {
+  const n = l.W.length * l.W[0].length + l.b.length;
+  return `<div class="r"><span>${l.W[0].length}→${l.W.length}</span><span class="t"><i style="width:${(100 * n / D.baseline.params).toFixed(1)}%"></i></span><span class="v">${n.toLocaleString("en")}</span></div>`;
+}).join("");
+function drawNet() {
+  const s = $("nSvg"), W = s.clientWidth, H = s.clientHeight, x = X[order[cur]], acts = forward(base, x);
+  const p = softmax(acts.at(-1)), red = css("--red"), ink = css("--ink"), line = css("--line");
+  const narrow = W < 520, colX = (narrow ? [0.06, 0.3, 0.5, 0.66] : [0.06, 0.36, 0.6, 0.8]).map(f => f * W), top = 34, bot = H - 14, hh = bot - top;
+  let out = "";
+  // input: 50 x 6 heat strip
+  const cw = Math.min(46, W * .1), ch = hh / 50;
+  for (let t = 0; t < 50; t++) for (let c = 0; c < 6; c++) {
+    const v = Math.max(-1, Math.min(1, x[t * 6 + c] / 2.5));
+    out += `<rect x="${colX[0] - cw / 2 + c * cw / 6}" y="${top + t * ch}" width="${cw / 6}" height="${ch + .3}" fill="${v > 0 ? red : ink}" fill-opacity="${Math.abs(v).toFixed(2)}"/>`;
+  }
+  const dots = (k, n, cx) => { const a = acts[k], m = Math.max(...a) || 1, step = hh / n, r = Math.min(step * .42, 7); return Array.from(a, (v, i) => ({x: cx, y: top + step * (i + .5), r, f: v / m})); };
+  const L1 = dots(0, 64, colX[1]), L2 = dots(1, 32, colX[2]);
+  const outY = i => top + hh * (i + .5) / 5;
+  [[L1, L2], [L2, G.map((_, i) => ({x: colX[3], y: outY(i)}))]].forEach(([A, B]) => {
+    A.forEach((a, i) => { if (a.f > .35) B.forEach((b, j) => { if ((i + j) % 3 === 0) out += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${red}" stroke-opacity="${(a.f * .25).toFixed(2)}"/>`; }); });
+  });
+  [L1, L2].forEach(L => L.forEach(d => out += `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="${red}" fill-opacity="${Math.max(.04, d.f).toFixed(2)}" stroke="${line}"/>`));
+  const win = argmax(p);
+  G.forEach((g, i) => {
+    const bw = Math.max(10, (W - colX[3] - (narrow ? 50 : 70)) * p[i]);
+    out += `<rect x="${colX[3]}" y="${outY(i) - 9}" width="${bw}" height="18" rx="3" fill="${i === win ? red : ink}" fill-opacity="${i === win ? 1 : .25}"/>`;
+    out += `<text x="${colX[3]}" y="${outY(i) - 14}" style="font-size:12.5px;${i === win ? "font-weight:600" : ""}">${esc(g)} ${(100 * p[i]).toFixed(0)}%</text>`;
+  });
+  [[0, narrow ? "300 in" : "300 numbers in"], [1, "64"], [2, "32"], [3, narrow ? "5 out" : "5 answers"]].forEach(([k, t]) => out += `<text x="${k === 0 ? colX[0] - cw / 2 : colX[k]}" y="18" text-anchor="${k === 0 || k === 3 ? "start" : "middle"}" style="font-weight:600">${t}</text>`);
+  s.innerHTML = out;
+}
+
+// ---------- 3. quantization ----------
+const qRowW = base[1].W[0];
+function qUpdate() {
+  const bits = BITS[+$("qBits").value];
+  $("qBitsTxt").textContent = bits;
+  const c = compress(bits, 0), acc = accuracy(c.layers);
+  $("qAcc").textContent = pct(acc); $("qSize").textContent = kb(NW * bits / 8 + NB * 4);
+  $("qLevels").textContent = bits >= 32 ? "≈ 4 billion" : (2 ** bits - 1).toLocaleString("en");
+  const drop = baseAcc - acc;
+  $("qVerdict").innerHTML = drop <= .01 ? `<span class="good">Almost no loss</span> for ${(32 / bits).toFixed(0)}× less memory.` : `<span class="bad">${(100 * drop).toFixed(1)} points lost.</span> The levels are too coarse.`;
+  drawQ(bits);
+}
+function drawQ(bits) {
+  const s = $("qSvg"), W = s.clientWidth, H = s.clientHeight, {q, scale} = quantRow(qRowW, bits);
+  const m = Math.max(...Array.from(qRowW, Math.abs)) * 1.08, L = 20, R = 20, x = v => L + (v + m) / (2 * m) * (W - L - R);
+  const y0 = H * .32, y1 = H * .72, red = css("--red"), mute = css("--mute"), line = css("--line");
+  let out = `<text x="${L}" y="22" style="font-weight:600">Original weights</text><text x="${L}" y="${y1 - 34}" style="font-weight:600">After rounding to ${bits} bits</text>`;
+  if (scale) { const lv = Math.round(m / scale); if (2 * lv + 1 <= 70) for (let k = -lv; k <= lv; k++) { const xv = x(k * scale); if (xv >= L && xv <= W - R) out += `<line x1="${xv}" x2="${xv}" y1="${y1 - 18}" y2="${y1 + 18}" stroke="${line}"/>`; } }
+  out += `<line x1="${L}" x2="${W - R}" y1="${y0}" y2="${y0}" stroke="${line}"/><line x1="${L}" x2="${W - R}" y1="${y1}" y2="${y1}" stroke="${line}"/>`;
+  qRowW.forEach((v, i) => {
+    const jitter = ((i * 37) % 11 - 5) * 2.2;
+    out += `<line x1="${x(v)}" y1="${y0 + jitter}" x2="${x(q[i])}" y2="${y1 + jitter}" stroke="${mute}" stroke-opacity=".25"/>`;
+    out += `<circle cx="${x(v)}" cy="${y0 + jitter}" r="4" fill="${mute}" fill-opacity=".7"/><circle cx="${x(q[i])}" cy="${y1 + jitter}" r="4.5" fill="${red}"/>`;
+  });
+  [-m / 1.08, 0, m / 1.08].forEach(v => out += `<text x="${x(v)}" y="${H - 10}" text-anchor="middle" style="font-size:12px">${v.toFixed(2)}</text>`);
+  s.innerHTML = out;
+}
+
+// ---------- 4. pruning ----------
+function pUpdate() {
+  const k = +$("pSp").value, sp = SPARS[k];
+  $("pSpTxt").textContent = Math.round(sp * 100) + "%";
+  const c = compress(32, sp);
+  $("pAccNo").textContent = pct(accuracy(c.layers));
+  const re = k === 0 ? baseAcc : D.pruning.retrained[k - 1];
+  $("pAccRe").textContent = k === 0 ? "–" : pct(re);
+  $("pSize").textContent = kb(c.bytes);
+  $("pVerdict").innerHTML = k === 0 ? "Slide to start cutting." : re >= baseAcc - .01 ? `<span class="good">After retraining: still as good</span> with ${c.nz.toLocaleString("en")} of ${NW.toLocaleString("en")} weights left.` : `<span class="bad">Too much:</span> even retraining can't fully recover.`;
+  drawP(c.layers[1].W);
+}
+function drawP(Wm) {
+  const cv = $("pCan"), W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const rows = Wm.length, cols = Wm[0].length, cell = Math.min((W - 4) / cols, (H - 4) / rows), ox = (W - cell * cols) / 2, oy = (H - cell * rows) / 2;
+  let m = 0; base[1].W.forEach(r => r.forEach(v => m = Math.max(m, Math.abs(v))));
+  const red = css("--red"), ink = css("--ink");
+  g.fillStyle = css("--line"); g.fillRect(ox - 1, oy - 1, cell * cols + 2, cell * rows + 2);
+  g.fillStyle = css("--bg"); g.fillRect(ox, oy, cell * cols, cell * rows);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const v = Wm[r][c]; if (v === 0) continue;
+    g.globalAlpha = Math.min(1, .12 + 1.6 * Math.abs(v) / m); g.fillStyle = v > 0 ? red : ink;
+    g.fillRect(ox + c * cell + .5, oy + r * cell + .5, cell - 1, cell - 1);
+  }
+  g.globalAlpha = 1;
+}
+
+// ---------- 5. distillation ----------
+const dEx = Array.from({length: N}, (_, i) => i).filter(i => i % 4 === 0).slice(0, 40);
+$("dPick").innerHTML = dEx.map((n, k) => `<option value="${k}">Example ${k + 1}: a ${esc(G[D.test.y[n]])}</option>`).join("");
+// start on an example where the teacher is least sure, so the hints are visible
+let dk = dEx.reduce((best, n, k) => Math.max(...softmax(D.test.teacher_logits[n])) < Math.max(...softmax(D.test.teacher_logits[dEx[best]])) ? k : best, 0);
+function dUpdate() {
+  const n = dEx[dk], T = +$("dT").value, p = softmax(D.test.teacher_logits[n], T), truth = D.test.y[n];
+  $("dPick").value = dk; $("dTTxt").textContent = T;
+  $("dBars").innerHTML = p.map((v, i) => `<div class="r ${i === truth ? "win" : ""}"><span>${esc(G[i])}</span><span class="t"><i style="width:${(100 * v).toFixed(1)}%"></i></span><span class="v">${(100 * v).toFixed(1)}%</span></div>`).join("");
+}
+$("dT").addEventListener("input", dUpdate);
+$("dPick").addEventListener("change", e => { dk = +e.target.value; dUpdate(); });
+$("dPrev").addEventListener("click", () => { dk = (dk + dEx.length - 1) % dEx.length; dUpdate(); });
+$("dNext").addEventListener("click", () => { dk = (dk + 1) % dEx.length; dUpdate(); });
+const dd = D.distillation;
+$("tParams").textContent = D.teacher.params.toLocaleString("en");
+$("sHidden").textContent = dd.student_hidden.join(" → ");
+$("sParams").textContent = dd.student_params.toLocaleString("en");
+const lo = Math.floor(Math.min(...dd.no_teacher, ...dd.with_teacher) * 20) / 20, hi = 1;
+const px = v => ((v - lo) / (hi - lo) * 100).toFixed(1);
+$("dDumb").innerHTML = dd.per_class.map((n, i) => {
+  const a = dd.no_teacher[i], b = dd.with_teacher[i], l = Math.min(a, b), r = Math.max(a, b);
+  return `<div class="r"><span><b>${n}</b> per gesture</span><span class="t"><s style="left:${px(l)}%;width:${(px(r) - px(l)).toFixed(1)}%"></s><i class="a" style="left:${px(a)}%"></i><i class="b" style="left:${px(b)}%"></i><em class="${b >= a ? "hi" : "lo"}" style="left:${px(b)}%;color:var(--red)">${pct(b)}</em><em class="${b >= a ? "lo" : "hi"}" style="left:${px(a)}%;color:var(--mute)">${pct(a)}</em></span></div>`;
+}).join("") + `<div class="ticks" style="margin-left:9.6em"><span>${pct(lo)}</span><span>100%</span></div>`;
+
+// ---------- 6. challenge ----------
+$("cBase").textContent = pct(baseAcc);
+const full = NW * 4 + NB * 4;
+$("cLimit").style.left = (100 * 10240 / full).toFixed(1) + "%";
+$("cAccL").style.left = (100 * (baseAcc - .01)).toFixed(1) + "%";
+function cUpdate() {
+  const bits = BITS[+$("cBits").value], sp = +$("cSp").value / 100;
+  $("cBitsTxt").textContent = bits; $("cSpTxt").textContent = Math.round(sp * 100) + "%";
+  const c = compress(bits, sp), acc = accuracy(c.layers);
+  $("cSize").textContent = kb(c.bytes); $("cAcc").textContent = pct(acc); $("cX").textContent = (full / c.bytes).toFixed(1) + "×";
+  $("cMeter").style.width = Math.min(100, 100 * c.bytes / full).toFixed(1) + "%";
+  $("cMeter").style.background = c.bytes <= 10240 ? css("--ink") : css("--mute");
+  $("cAccM").style.width = (100 * acc).toFixed(1) + "%";
+  const okS = c.bytes <= 10240, okA = acc >= baseAcc - .01;
+  $("cVerdict").innerHTML = okS && okA ? (bits < 8 ? '<span class="good">Challenge met!</span> Next level: the Arduino code computes with 8-bit numbers. Can you also make it with 8 bits?' : '<span class="good">Challenge met with 8 bits!</span>') : !okS ? `<span class="bad">${(c.bytes / 1024 - 10).toFixed(1)} KB too big.</span> Remove more weights or use fewer bits.` : `<span class="bad">Small enough, but ${(100 * (baseAcc - acc)).toFixed(1)} points less accurate.</span>`;
+}
+$("cReset").addEventListener("click", () => { $("cBits").value = 5; $("cSp").value = 0; cUpdate(); });
+$("cTry").addEventListener("click", () => { $("cBits").value = 1; $("cSp").value = 0; cUpdate(); });
+
+// ---------- wiring ----------
+$("qBits").addEventListener("input", qUpdate);
+$("pSp").addEventListener("input", pUpdate);
+$("cBits").addEventListener("input", cUpdate);
+$("cSp").addEventListener("input", cUpdate);
+const redraw = () => { drawGesture(); drawNet(); drawQ(BITS[+$("qBits").value]); pUpdate(); };
+const ro = new ResizeObserver(redraw);
+["gFig", "nFig", "qFig", "pFig"].forEach(id => ro.observe($(id)));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+new MutationObserver(redraw).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+qUpdate(); pUpdate(); dUpdate(); cUpdate();
+}
+</script>
+</body>
+</html>
