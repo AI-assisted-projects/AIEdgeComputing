@@ -3,7 +3,7 @@
 Status: done
 <!-- The runner reads this line: planning | active | blocked | done -->
 Blocked reason: -
-Current milestone: M3
+Current milestone: M4
 
 ## Tasks
 
@@ -31,8 +31,19 @@ Current milestone: M3
 - [x] Update README, run the tests.
 - [x] Open the M3 PR (#4).
 
+### M4 — 4-hour beginner course (D7)
+- [x] Export script for the lab data (`tools/export_beginner_lab.py`): weights, 200 test gestures, pruning with retraining, distillation with little data.
+- [x] Interactive lab page `beginner/lab/` with six stations. Check it at 400 px and 1280 px, and test the controls.
+- [x] Optional notebook `beginner/hands_on.ipynb`. Run it, also without the saved models.
+- [x] Slide deck on the VIVES template (`beginner/slides/`). Validate and render it, and fix the layout.
+- [x] Instructor guide `beginner/README.md`; README, PLAN and DECISIONS updated; run the tests.
+- [x] Open the M4 PR.
+
 ## Session log
 <!-- Newest first: YYYY-MM-DD — task — result — how verified — Qwen used? (y/n) -->
+2026-12-03 — M4 owner feedback: machine-learning basics — 4 slides after "Training" (loss with −ln p examples 0.11/1.20/4.61, gradient descent on an illustrative loss curve, backpropagation, batches and epochs with the real baseline training run: 45 epochs, best at 20, test 96.2%); notes name ReLU and softmax; deck 50 → 54 slides, README slide ranges updated — validate.py --original passed, new slides rendered with PowerPoint and fixed — Qwen used? n
+2026-12-03 — M4 owner feedback — beginner deck/lab/notebook: timetable removed from the table of contents and chapter notes; no references to the full course or its notebooks in student material; no mention of the audience lacking AI knowledge (title slide, lab footer, notebook, READMEs) — deck rebuilt, validate.py --original passed, slides 1, 2, 12, 50 rendered; hands_on.ipynb runs (15 s) — Qwen used? n
+2026-12-03 — M4 beginner course (D7) — beginner/: lab page (6 stations, baseline 97.0% on its 200 gestures; pruning 90%: 76.5% just cut → 96.5% retrained; distillation (16,8) student 82.4→84.7% at 20/gesture, 95.3 vs 95.2% at 560), hands_on.ipynb (19 cells: 8-bit 96.0%, 3-bit 95.7%, 2-bit 76.2%; 90% pruned 77.0% → 96.3%; challenge 9.8 KB 97.3%), 50-slide VIVES deck with speaker notes, instructor README — export script run (79 s); headless Edge at 1280 px and in a 400 px frame, scripted clicks/sliders; tools/run_notebook.py (20 s; 26 s without models/*.pt); pptx validate.py --original passed, rendered with PowerPoint and inspected; pytest — Qwen used? n
 2026-10-27 — simplify notebook 02 (D6) — 41 → 32 cells; texts of sections 1–6 shortened and section 5 rewritten step by step, code unchanged except comments in `QuantMLP` and the export/inference cell split; section 7 is a text-only overview — tools/run_notebook.py on 02 (Windows, 13 s): float 96.2%, PTQ int8 96.0%, int8 engine 100% match, 21.7 KB, 2-bit PTQ 76.8% → QAT 96.3% (int8 96.0% and 2-bit weights 76.2% match the earlier Windows run) — Qwen used? n
 2026-10-20 — M3 review follow-up (D5) — "integer-only" for our engine renamed to "int8 inference" in 02 (cells 14, 20, 22–24), 05 (two labels), README and aiedge docstrings; section 7 caveat shortened to refer to section 5; wording only, numbers unchanged (int8 97.0%, 05: QAT 96.5%, C++ 600/600 bit-identical) — tools/run_notebook.py on 02, 03, 05 (Linux), pytest 2 passed — Qwen used? n
 2026-10-20 — M3 review fixes (PR #4, D5) — notebook 02 section 7: our engine described as integer MACs with float rescaling, integer rescaling added to 7e and the summary, overflow text corrected, 16x8 simulated with symmetric int16 activations (`QuantMLP16x8`): int8 97.0% / int16 97.2%, largest integer bias 428,959 (int32 limit 2.1e9); older cells unchanged — tools/run_notebook.py on 02 (Linux, 14 s; numbers differ from the Windows run above by platform), pytest 2 passed — Qwen used? n

@@ -32,6 +32,13 @@ about 96% test accuracy at 7.7 KB (≈ 11x smaller).
 Each notebook runs on its own (it regenerates the data and re-trains what it
 needs), on a laptop CPU in well under two minutes.
 
+## Beginner course (4 hours)
+
+`beginner/` holds a short, interactive version of this course that explains every
+idea from scratch: an interactive lab page that runs the gesture network in the browser
+(`beginner/lab/index.html`), an optional run-only notebook, and a 54-slide deck
+with a timetable and speaker notes. See `beginner/README.md`.
+
 ## Getting started
 
 ```bash
@@ -70,6 +77,8 @@ arduino/
   gesture_classifier/      sketch: on-device inference (edge_nn.h + generated model_data.h)
 data/recorded/             your own recordings (<gesture>.csv)
 tests/                     checks that the C++ inference matches Python bit for bit
+beginner/                  the 4-hour beginner course: lab page, notebook, slides, instructor guide
+tools/                     notebook runner; export of the beginner lab data
 ```
 
 ## For instructors

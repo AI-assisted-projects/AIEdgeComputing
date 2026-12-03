@@ -26,7 +26,8 @@ notebooks self-contained and readable for students with little or no AI/ML backg
 
 ## Out of scope
 - New notebooks, exercises, techniques, boards or datasets. (Exception: M3, requested by the
-  owner, adds the quantization and pruning subtopics of the original slide decks; see D4.)
+  owner, adds the quantization and pruning subtopics of the original slide decks; see D4.
+  Exception: M4, requested by the owner, adds a separate 4-hour beginner course in `beginner/`; see D7.)
 - Changes to the Arduino sketches' behaviour.
 - CI setup and other new tooling.
 - Rewriting the course content beyond what S7 needs.
@@ -86,6 +87,22 @@ them and by the host-side check.
   - No new dependencies; no code duplicated across notebooks (03 imports `QuantMLP` via the shared helper).
   - Every claim in the new text matches the printed results.
 - Verification: `uv run python tools/run_notebook.py` on 02 and 03, then `uv run --group dev pytest`.
+
+### M4 — 4-hour beginner course (owner request, D7)
+- Deliverable: `beginner/`, an interactive 4-hour course on quantization, pruning and distillation
+  for people with no AI background, reusing the gesture network and the board.
+  - `beginner/lab/`: an interactive page (plain HTML/JS, works offline) that runs the baseline
+    network in the browser, with precomputed results from `tools/export_beginner_lab.py`.
+  - `beginner/hands_on.ipynb`: an optional, run-only notebook for participants who can read some code.
+  - `beginner/slides/`: a matching deck on the VIVES template, with a timetable and speaker notes.
+  - `beginner/README.md`: the instructor guide (timetable, preparation, the Arduino demo).
+- Acceptance criteria:
+  - The existing course, the Arduino sketches and `aiedge` are unchanged; no new project dependencies
+    (python-pptx is used only to build the deck, via `uv run --with`).
+  - Every number on the page and in the slides comes from the course's models or the export script.
+  - The lab page works at 400 px and on a laptop, without errors; the notebook runs top to bottom.
+- Verification: `uv run python tools/run_notebook.py beginner/hands_on.ipynb`, the page in a
+  headless browser, the deck through the pptx validator and a render, then `uv run --group dev pytest`.
 
 ## Delegation notes
 - Qwen may draft the explanatory text cells and the baseline summary table. Always review the output.
