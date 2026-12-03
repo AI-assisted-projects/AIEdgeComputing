@@ -91,22 +91,23 @@ def softmax(z, T=1.0):
 d = Deck(str(HERE / "vives-red-smile-template.pptx"))
 
 # ============================================================ title + agenda
-d.title_slide("AI on the Edge", "Shrinking a neural network until it fits on an Arduino · no AI background needed",
-              notes="Welcome. Today: 4 hours, no AI background needed. We alternate short explanations with hands-on work "
+d.title_slide("AI on the Edge", "Shrinking a neural network until it fits on an Arduino",
+              notes="Welcome. Today: 4 hours. We alternate short explanations with hands-on work "
                     "in the Edge AI Lab (beginner/lab/index.html, opens in any browser) and an optional notebook for "
                     "people who like to see code (beginner/hands_on.ipynb). Make sure the lab page is open on every laptop "
                     "and the Arduino demo board is plugged in before you start.")
 d.agenda(["Edge AI: what and why", "How a machine learns", "Why shrink a model?", "Quantization", "Pruning",
           "Knowledge distillation", "Putting it together"],
-         "Today: 4 hours", ["0:00  Welcome, edge AI, live demo", "0:25  How a machine learns", "1:05  Why shrink?",
-                            "1:15  Break", "1:25  Quantization", "2:05  Pruning", "2:40  Break",
-                            "2:50  Distillation", "3:25  Putting it together", "3:50  Recap and quiz"],
+         "What you will do", ["- Read gestures the way a motion sensor sees them",
+                              "- Shrink a real neural network with three techniques",
+                              "- Try every technique yourself in the Edge AI Lab",
+                              "- See the result run on an Arduino"],
          notes="The three techniques in the middle are the core of the day. Each one follows the same rhythm: an everyday "
-               "analogy, how it works on our network, the results, then 10 to 15 minutes in the lab. Times are a guide: "
-               "if the group is fast, spend the extra time on the challenge at the end.")
+               "analogy, how it works on our network, the results, then 10 to 15 minutes in the lab. Follow the group: "
+               "if it is fast, spend the extra time on the challenge at the end.")
 
 # ============================================================ 01 edge AI
-d.chapter("01", "Edge AI", "What it is and why it matters", notes="0:00 – 0:25")
+d.chapter("01", "Edge AI", "What it is and why it matters")
 
 s = d.content("What does “AI on the edge” mean?",
               notes="Two ways to use AI. In the cloud: the device sends its data over the internet to a big computer, which "
@@ -190,7 +191,7 @@ text(s, 8.45, Y0 + 0.3, 4.0, 3.5, ["Serial Monitor", "", "wave  (98% wave)", "  
 text(s, 8.2, Y0 + 4.15, 4.5, 0.4, "Shortened example; the RGB LED also lights up per gesture.", size=11, italic=True, color=MUTED)
 
 # ============================================================ 02 how a machine learns
-d.chapter("02", "How a machine learns", "From examples instead of rules", notes="0:25 – 1:05")
+d.chapter("02", "How a machine learns", "From examples instead of rules")
 
 s = d.content("Rules or examples?",
               notes="Classic programming: a person writes the rules. For gestures that is very hard: everyone punches a "
@@ -224,7 +225,7 @@ s = d.content("Activity: can you read a gesture?",
                     "the AI says. Keep score: you against the AI. Most people get around half right; the network gets "
                     "nearly all of them. Ask: what did you look at? That's what the network learns too, but from 2,800 "
                     "examples.")
-activity(s, 1, 5, [("Open the lab page", "beginner/lab/index.html, in any browser."),
+activity(s, 1, 5, [("Open the Edge AI Lab", "index.html in the lab folder, in any browser."),
                    ("Guess", "Look at the curves and click a gesture."),
                    ("Compare", "See what the AI answers, and how sure it is."),
                    ("Keep score", "Ten gestures: you against the AI.")],
@@ -301,7 +302,7 @@ stat(s, 8.9, Y0 + 1.7, 3.8, "× 4 bytes", "each one a 32-bit decimal (float)", c
 stat(s, 8.9, Y0 + 3.2, 3.8, "= 84 KB", "the size of the model")
 
 # ============================================================ 03 why shrink
-d.chapter("03", "Why shrink?", "And the challenge of the day", notes="1:05 – 1:15")
+d.chapter("03", "Why shrink?", "And the challenge of the day")
 
 s = d.content("Why a small model matters on the edge",
               notes="84 KB fits in 256 KB, so why bother? Because the board needs that memory for other things too (sensor "
@@ -314,7 +315,7 @@ cards(s, [("Memory", "256 KB is shared by everything on the board: the sensor da
       h=2.6, cols=3, size=14)
 
 s = d.content("The challenge",
-              notes="The challenge of the day, the same as in the full course. Smaller than 10 KB, while losing at most 1 "
+              notes="The challenge of the day. Smaller than 10 KB, while losing at most 1 "
                     "percentage point of accuracy. We have three tools for it, one per chapter. At the end we combine them.")
 stat(s, X0, Y0, 3.0, "84 KB", "today", color=DARK, size=44)
 arrow(s, X0 + 2.6, Y0 + 0.45, X0 + 3.6, Y0 + 0.45, color=RED, width=3)
@@ -324,7 +325,7 @@ cards(s, [("Quantization", "Store every number with fewer bits."), ("Pruning", "
           ("Distillation", "Train a smaller network with help from a big one.")], y=Y0 + 2.0, h=2.6, cols=3, size=14)
 
 # ============================================================ 04 quantization
-d.chapter("04", "Quantization", "Fewer bits per number", notes="1:25 – 2:05 (after the first break)")
+d.chapter("04", "Quantization", "Fewer bits per number")
 
 s = d.content("Rounding: you do it every day",
               notes="Everyday analogy. A ruler with millimetre marks or one with only centimetre marks: with the coarse one "
@@ -389,7 +390,7 @@ s = d.content("Why 8 bits is the sweet spot on a board",
               notes="On a microcontroller, 8 bits is not only smaller. The processor computes with whole numbers much faster "
                     "and with less energy than with decimals, and 8-bit is what tools for microcontrollers support well. "
                     "Below 8 bits there's a trick: retrain the network while the rounding is switched on, so it learns to "
-                    "live with the coarse ruler (quantization-aware training). In the full course that brought 2-bit "
+                    "live with the coarse ruler (quantization-aware training). For our network that brings 2-bit "
                     "weights back to about 96%.")
 cards(s, [("4× smaller", "21 KB instead of 84 KB, with almost no loss in accuracy."),
           ("Faster", "Whole-number arithmetic is faster than decimal arithmetic on a small processor."),
@@ -408,7 +409,7 @@ activity(s, 3, 10, [("Station 3", "Move the bits slider from 32 down to 2."),
          "Why does the network break down at 2 bits?", pic="quant_3bit.png")
 
 # ============================================================ 05 pruning
-d.chapter("05", "Pruning", "Remove what hardly matters", notes="2:05 – 2:40")
+d.chapter("05", "Pruning", "Remove what hardly matters")
 
 s = d.content("Most weights are close to zero",
               notes="A histogram of all 21,408 weights of our network by size (sign ignored). Most are very close to zero. "
@@ -468,7 +469,7 @@ s = d.content("Remove weights, or whole neurons?",
               notes="What we did so far is weight pruning: single connections disappear. The network keeps its shape, with "
                     "holes in it. Neuron pruning removes whole neurons with all their connections: the network really "
                     "becomes smaller, and a simple processor gets faster right away, without any special storage tricks. "
-                    "It's coarser, so you can remove less. The full course does both.")
+                    "It's coarser, so you can remove less.")
 for col, (head, body, hl) in enumerate([("Weight pruning", "Removes single connections. Many can go, but you need the "
                                          "position trick to gain anything.", False),
                                         ("Neuron pruning", "Removes whole neurons with all their connections. The network "
@@ -499,7 +500,7 @@ activity(s, 4, 10, [("Station 4", "Move the slider: 50%, 70%, 90%, 95%, 98%."),
          "Why can the network recover after retraining, and why not at 98%?", pic="prune_90.png")
 
 # ============================================================ 06 distillation
-d.chapter("06", "Distillation", "A small student learns from a big teacher", notes="2:50 – 3:25 (after the second break)")
+d.chapter("06", "Distillation", "A small student learns from a big teacher")
 
 s = d.content("A teacher and a student",
               notes="A different idea: instead of shrinking our network, we train a new, much smaller one. The trick is in how "
@@ -584,10 +585,10 @@ activity(s, 5, 10, [("Station 5", "Browse examples with ‹ and ›."), ("Turn u
          "Which gestures look alike to the teacher? Why would that be?", pic="teacher_T4.png")
 
 # ============================================================ 07 together
-d.chapter("07", "All together", "From 84 KB to the board", notes="3:25 – 4:00")
+d.chapter("07", "All together", "From 84 KB to the board")
 
 s = d.content("The full recipe",
-              notes="In the full course the three techniques are combined in this order. First distill into a smaller "
+              notes="For the model on the demo board, the three techniques were combined in this order. First distill into a smaller "
                     "student. Then prune it and let it recover. Then store it in 8 bits. Finally the network is written out "
                     "as C code (model_data.h), which the Arduino program includes. The result: about 7.7 KB, 96% accurate.")
 steps = [("Big teacher", "trained on the laptop", DARK), ("Distill", "into a small student", RED), ("Prune", "and retrain", RED),
@@ -603,7 +604,7 @@ stat(s, X0 + 4.0, Y0 + 2.7, 3.0, "7.7 KB", "after the full recipe")
 stat(s, X0 + 7.3, Y0 + 2.7, 3.3, "96%", "accurate, as good as before", color=DARK)
 
 s = d.content("Result: 11× smaller, just as accurate",
-              notes="The numbers of the reference solution of the full course. 11 times smaller, accuracy within the noise of "
+              notes="The numbers of the model on the demo board. 11 times smaller, accuracy within the noise of "
                     "the original. On the board one prediction takes under a millisecond (about 450 microseconds), and the "
                     "weights take less than 1% of the 1 MB program storage. The challenge is met.")
 stat(s, X0, Y0, 3.3, "11×", "smaller than the original", size=54)
@@ -660,12 +661,11 @@ for i, q in enumerate(["What does “AI on the edge” mean, and why would you w
     text(s, X0 + 0.85, Y0 + i * 0.92 + 0.08, X1 - X0 - 0.85, 0.5, q, size=16)
 
 s = d.content("Where to go next",
-              notes="The full course in this repository: six notebooks, from the data to running your own model on the board, "
-                    "with exercises. Microcontroller tools: LiteRT for Microcontrollers (formerly TensorFlow Lite Micro) "
-                    "and similar toolkits do quantization and export for you. And with gesture_capture you can record your "
-                    "own gestures and train on those.")
-cards(s, [("The full course", "Six notebooks in this repository: data, training, quantization, pruning, distillation and "
-                              "running your own model on the board."),
+              notes="Going deeper: retrain while rounding (quantization-aware training), remove whole neurons, and turn "
+                    "the network into C code for the board. Toolkits such as LiteRT for Microcontrollers (formerly "
+                    "TensorFlow Lite Micro) do quantization and export for you. And with your own board you can record "
+                    "your own gestures and train on those.")
+cards(s, [("Go deeper", "Retrain while rounding, remove whole neurons, and turn the network into C code for the board."),
           ("Real tools", "Toolkits for microcontrollers, such as LiteRT for Microcontrollers, quantize and export models for you."),
           ("Your own gestures", "Record your own gestures with the board and train a network that knows how you move.")],
       h=2.8, cols=3, size=14)

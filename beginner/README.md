@@ -1,7 +1,7 @@
-# AI on the Edge: a 4-hour beginner course
+# AI on the Edge: a 4-hour interactive course
 
-A short, interactive version of the course in `notebooks/`, for people with **no AI
-background at all**. It covers the same three techniques (quantization, pruning
+A short, interactive version of the course in `notebooks/` that explains every idea
+from scratch. It covers the same three techniques (quantization, pruning
 and knowledge distillation) using the same gesture network and the same Arduino
 board, but with analogies, sliders and a live demo instead of six notebooks.
 

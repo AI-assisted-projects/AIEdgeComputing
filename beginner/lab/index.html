@@ -162,7 +162,7 @@ footer a{color:#fff}
       <div class="ticks"><span>2</span><span>3</span><span>4</span><span>8</span><span>16</span><span>32</span></div>
       <div class="read"><div class="hot"><b id="qAcc">–</b><span>accuracy on 200 test gestures</span></div><div><b id="qSize">–</b><span>model size</span></div><div><b id="qLevels">–</b><span>levels per neuron</span></div></div>
       <p class="verdict" id="qVerdict"></p>
-      <p class="note">This is rounding <i>after</i> training. At 2 or 3 bits, retraining the network while rounding is switched on helps it adapt; in the full course that brought 2-bit weights back to about 96%. On the board, 8 bits is the sweet spot: the processor computes with whole numbers faster than with decimals.</p>
+      <p class="note">This is rounding <i>after</i> training. At 2 or 3 bits, retraining the network while rounding is switched on helps it adapt: for this network that brings 2-bit weights back to about 96%. On the board, 8 bits is the sweet spot: the processor computes with whole numbers faster than with decimals.</p>
     </div>
   </div>
 </div></section>
@@ -229,13 +229,13 @@ footer a{color:#fff}
       <input type="range" id="cSp" min="0" max="95" step="5" value="0">
       <div class="ticks"><span>0%</span><span>50%</span><span>95%</span></div>
       <div class="row" style="margin-top:12px"><button id="cReset">Reset</button><button id="cTry">Show a solution</button></div>
-      <p class="note" style="margin-top:12px">The full course pipeline, with retraining after each step, gets further: distill into a small student, prune it, store it in 8 bits. Result: about <b>7.7 KB at 96%</b>, 11 times smaller, running on the board in a few milliseconds.</p>
+      <p class="note" style="margin-top:12px">With retraining after each step you get further: distill into a small student, prune it, store it in 8 bits. Result: about <b>7.7 KB at 96%</b>, 11 times smaller, running on the board in under a millisecond.</p>
     </div>
   </div>
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <p>Part of the beginner course <i>AI on the Edge</i>. The network, its test gestures and the retraining results come from the course's notebooks (synthetic gesture data from a physics simulator). Everything on this page runs in your browser.</p>
+  <p>Part of the course <i>AI on the Edge</i>. The gestures come from a physics simulator of hand movements. The retraining results were computed beforehand. Everything on this page runs in your browser.</p>
 </div></footer>
 
 <script src="lab_data.js"></script>

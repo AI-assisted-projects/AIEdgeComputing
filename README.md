@@ -34,8 +34,8 @@ needs), on a laptop CPU in well under two minutes.
 
 ## Beginner course (4 hours)
 
-`beginner/` holds a short, interactive version of this course for people with no AI
-background: an interactive lab page that runs the gesture network in the browser
+`beginner/` holds a short, interactive version of this course that explains every
+idea from scratch: an interactive lab page that runs the gesture network in the browser
 (`beginner/lab/index.html`), an optional run-only notebook, and a 50-slide deck
 with a timetable and speaker notes. See `beginner/README.md`.
 
