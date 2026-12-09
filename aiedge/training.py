@@ -92,6 +92,11 @@ def train(model: nn.Module, data, epochs: int = 150, lr: float = 3e-3, batch_siz
     the best weights. If validation accuracy has not improved for ``patience``
     epochs we stop, and the model is restored to its best epoch.
 
+    Ties: an epoch with the *same* validation accuracy but a lower validation
+    loss also counts as better. With a small validation set (e.g. 30 recorded
+    gestures) accuracy hits 100% after a few epochs; without the tie-break we
+    would keep that early, barely trained model, which is right but unsure.
+
     Returns a history dict with per-epoch ``train_loss``, ``train_acc`` and ``val_acc``.
     """
     if seed is not None:
@@ -102,7 +107,7 @@ def train(model: nn.Module, data, epochs: int = 150, lr: float = 3e-3, batch_siz
     apply_masks(model, masks)
 
     history = {"train_loss": [], "train_acc": [], "val_acc": []}
-    best_acc, best_state, bad_epochs = -1.0, None, 0
+    best_acc, best_loss, best_state, bad_epochs = -1.0, float("inf"), None, 0
     n = len(data.X_train)
     for epoch in range(1, epochs + 1):
         model.train()
@@ -128,6 +133,8 @@ def train(model: nn.Module, data, epochs: int = 150, lr: float = 3e-3, batch_siz
             correct += int((logits.argmax(1) == yb).sum())
 
         val_acc = accuracy(model, data.X_val, data.y_val)
+        with torch.no_grad():
+            val_loss = F.cross_entropy(predict_logits(model, data.X_val), data.y_val).item()
         history["train_loss"].append(total_loss / n)
         history["train_acc"].append(correct / n)
         history["val_acc"].append(val_acc)
@@ -135,8 +142,10 @@ def train(model: nn.Module, data, epochs: int = 150, lr: float = 3e-3, batch_siz
             print(f"epoch {epoch:3d}  loss {total_loss / n:.4f}  "
                   f"train acc {correct / n:.3f}  val acc {val_acc:.3f}")
 
-        if val_acc > best_acc:
-            best_acc, best_state, bad_epochs = val_acc, copy.deepcopy(model.state_dict()), 0
+        # better = higher validation accuracy, or the same accuracy with a lower validation loss
+        if val_acc > best_acc or (val_acc == best_acc and val_loss < best_loss):
+            best_acc, best_loss = val_acc, val_loss
+            best_state, bad_epochs = copy.deepcopy(model.state_dict()), 0
         else:
             bad_epochs += 1
             if bad_epochs >= patience:
